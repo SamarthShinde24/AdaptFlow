@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from typing import List, Set
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -53,6 +54,18 @@ class Settings(BaseSettings):
             url = url.replace("postgres://", "postgresql+asyncpg://", 1)
         elif url.startswith("postgresql://") and not url.startswith("postgresql+"):
             url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+
+        # asyncpg does not accept libpq query params like sslmode or channel_binding
+        if url.startswith("postgresql+asyncpg://"):
+            parsed = urlparse(url)
+            if parsed.query:
+                params = parse_qs(parsed.query, keep_blank_values=True)
+                sslmode = params.pop("sslmode", [None])[0]
+                params.pop("channel_binding", None)
+                if sslmode and sslmode != "disable" and "ssl" not in params:
+                    params["ssl"] = ["require"]
+                new_query = urlencode(params, doseq=True)
+                url = urlunparse(parsed._replace(query=new_query))
         return url
 
     @property

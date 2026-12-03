@@ -17,8 +17,13 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Copy application code
 COPY . .
 
-# Create storage directories
-RUN mkdir -p storage/uploads storage/data
+# Create storage directories and writable cache paths (supports non-root hosts like HF Spaces)
+ENV HOME=/tmp \
+    HF_HOME=/tmp/huggingface \
+    PYTHONUNBUFFERED=1
+
+RUN mkdir -p storage/uploads/visuals storage/data /tmp/huggingface && \
+    chmod -R 777 /app/storage /tmp/huggingface
 
 # Expose port
 EXPOSE 8000

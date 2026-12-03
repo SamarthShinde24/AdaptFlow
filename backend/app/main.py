@@ -81,11 +81,11 @@ async def lifespan(app: FastAPI):
     try:
         import uuid
         from sqlalchemy import select
-        from app.db.session import async_session_factory
+        from app.db.session import AsyncSessionLocal
         from app.db.models import User
         from app.services.auth import hash_password
 
-        async with async_session_factory() as db:
+        async with AsyncSessionLocal() as db:
             default_accounts = [
                 {
                     "email": "samarthshinde612@gmail.com",

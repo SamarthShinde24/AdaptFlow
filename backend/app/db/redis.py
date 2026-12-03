@@ -3,7 +3,11 @@ from typing import Optional, Any
 from app.core.config import settings
 import json
 
-redis_client = redis.from_url(settings.REDIS_URL, decode_responses=True)
+redis_client = redis.from_url(
+    settings.REDIS_URL,
+    decode_responses=True,
+    health_check_interval=30,
+)
 
 async def get_redis() -> redis.Redis:
     """Dependency for providing a redis connection."""
