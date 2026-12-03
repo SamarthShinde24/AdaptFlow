@@ -184,6 +184,43 @@ async def semantic_search(
     if min_similarity is None:
         min_similarity = settings.RETRIEVAL_MIN_SIMILARITY
 
+    # Fallback to lightweight SQL keyword search when sentence-transformers isn't installed (e.g., 512MB free hosts)
+    if _get_embedding_model() is None:
+        terms = [t.strip() for t in query.split() if len(t.strip()) >= 3][:6]
+        mat_filter = "AND material_id = ANY(:material_ids)" if material_ids else ""
+        if terms:
+            like_clauses = " OR ".join(f"content ILIKE :term_{i}" for i in range(len(terms)))
+            where_kw = f"({like_clauses})"
+        else:
+            where_kw = "TRUE"
+
+        kw_sql = text(f"""
+            SELECT id, material_id, content, modality, summary, tags, source_tracking
+            FROM knowledge_units
+            WHERE {where_kw} {mat_filter}
+            LIMIT :top_k
+        """)
+        kw_params: dict = {"top_k": top_k}
+        for i, term in enumerate(terms):
+            kw_params[f"term_{i}"] = f"%{term}%"
+        if material_ids:
+            kw_params["material_ids"] = material_ids
+
+        res = await db.execute(kw_sql, kw_params)
+        return [
+            RetrievedChunk(
+                id=str(row.id),
+                material_id=str(row.material_id),
+                content=row.content,
+                modality=row.modality,
+                summary=row.summary,
+                tags=row.tags or [],
+                source_tracking=row.source_tracking or {},
+                similarity=0.80,
+            )
+            for row in res.fetchall()
+        ]
+
     # Generate query embedding
     query_embedding = embed_query(query)
 
