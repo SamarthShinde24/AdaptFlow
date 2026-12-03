@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "https://adaptflow-production.up.railway.app";
+  process.env.NEXT_PUBLIC_API_URL || "https://adaptflow-backend-y308.onrender.com";
 
 // Topic Fallback Banks to guarantee high availability and zero failures
 const TOPIC_BANKS: Record<string, any[]> = {

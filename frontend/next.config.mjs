@@ -14,7 +14,7 @@ const nextConfig = {
     return [
       {
         source: "/backend/:path*",
-        destination: `${process.env.NEXT_PUBLIC_API_URL || "https://adaptflow-production.up.railway.app"}/:path*`,
+        destination: `${process.env.NEXT_PUBLIC_API_URL || "https://adaptflow-backend-y308.onrender.com"}/:path*`,
       },
     ];
   },

@@ -2,7 +2,7 @@ import axios from 'axios';
 import { toast } from 'sonner';
 
 export const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://adaptflow-production.up.railway.app',
+  baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://adaptflow-backend-y308.onrender.com',
   withCredentials: true,
   timeout: 10000,
 });
@@ -56,7 +56,7 @@ apiClient.interceptors.response.use(
           if (storedToken) refreshHeaders.Authorization = `Bearer ${storedToken}`;
         }
         const refreshRes = await axios.post(
-          `${process.env.NEXT_PUBLIC_API_URL || 'https://adaptflow-production.up.railway.app'}/api/v1/auth/refresh`,
+          `${process.env.NEXT_PUBLIC_API_URL || 'https://adaptflow-backend-y308.onrender.com'}/api/v1/auth/refresh`,
           {},
           { withCredentials: true, headers: refreshHeaders }
         );

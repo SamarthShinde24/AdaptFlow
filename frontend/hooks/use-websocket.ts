@@ -10,7 +10,7 @@ export function useWebSocket(userId?: string) {
   const connect = useCallback(() => {
     if (!userId) return;
     
-    const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://adaptflow-production.up.railway.app';
+    const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://adaptflow-backend-y308.onrender.com';
     const wsBase = rawApiUrl.replace(/^http/, 'ws');
     const wsUrl = `${wsBase}/ws/${userId}`;
     ws.current = new WebSocket(wsUrl);

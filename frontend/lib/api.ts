@@ -8,7 +8,7 @@ import {
 import { StreamAssembler } from "./stream-utils";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "https://adaptflow-production.up.railway.app";
+  process.env.NEXT_PUBLIC_API_URL || "https://adaptflow-backend-y308.onrender.com";
 
 export class ApiError extends Error {
   status: number;
